@@ -262,10 +262,12 @@ Object.defineProperty(window, '__lanternTide', {
   get() {
     return {
       phase: fishing.phase,
+      chargePower: fishing.chargePower,
       castProgress: fishing.castProgress,
       tension: fishing.fight.tension,
       safeCenter: fishing.fight.safeCenter,
       safeWidth: fishing.fight.safeWidth,
+      inZone: fishing.fight.inZone,
       progress: fishing.fight.progress,
       danger: fishing.fight.danger,
       coins: session.coins,

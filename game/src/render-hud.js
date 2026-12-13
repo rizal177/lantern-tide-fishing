@@ -39,14 +39,14 @@ function drawCastAimPreview(ctx, rod, spot, fishing, gear) {
   const targetY = spot.minCastY + (spot.maxCastY - spot.minCastY) * (0.25 + power * 0.65);
   const arcHeight = 140 + power * 130;
 
-  // Dotted parabolic cast arc
+  // Distinct luminous cyan-white parabolic cast trajectory arc
   ctx.save();
-  ctx.strokeStyle = 'rgba(255, 224, 140, 0.78)';
-  ctx.lineWidth = 2.6;
-  ctx.setLineDash([8, 8]);
+  ctx.strokeStyle = 'rgba(127, 247, 220, 0.88)';
+  ctx.lineWidth = 2.8;
+  ctx.setLineDash([10, 8]);
   ctx.beginPath();
-  for (let i = 0; i <= 24; i++) {
-    const t = i / 24;
+  for (let i = 0; i <= 28; i++) {
+    const t = i / 28;
     const px = rod.tipX + (targetX - rod.tipX) * t;
     const py = rod.tipY + (targetY - rod.tipY) * t - Math.sin(t * Math.PI) * arcHeight;
     if (i === 0) ctx.moveTo(px, py);
@@ -55,31 +55,56 @@ function drawCastAimPreview(ctx, rod, spot, fishing, gear) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Landing ring on the water
-  ctx.strokeStyle = 'rgba(255, 226, 148, 0.85)';
+  // Glowing bobber preview riding along the arc apex so cast direction reads immediately
+  const bobT = 0.44;
+  const bx = rod.tipX + (targetX - rod.tipX) * bobT;
+  const by = rod.tipY + (targetY - rod.tipY) * bobT - Math.sin(bobT * Math.PI) * arcHeight;
+  const bobGlow = ctx.createRadialGradient(bx, by, 2, bx, by, 22);
+  bobGlow.addColorStop(0, 'rgba(255, 224, 140, 0.85)');
+  bobGlow.addColorStop(1, 'rgba(255, 224, 140, 0)');
+  ctx.fillStyle = bobGlow;
+  ctx.beginPath();
+  ctx.arc(bx, by, 22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = gear.bait.bobberCore;
+  ctx.beginPath();
+  ctx.arc(bx, by, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fffdf5';
+  ctx.beginPath();
+  ctx.arc(bx - 1.5, by - 1.8, 2.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Target landing ring on the water
+  ctx.strokeStyle = 'rgba(127, 247, 220, 0.85)';
   ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.ellipse(targetX, targetY, 26, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(targetX, targetY, 28, 10, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255, 226, 148, 0.65)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.ellipse(targetX, targetY, 12, 4.5, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Power bar right beside the fisherman (out of the water!)
-  const barX = rod.baseX - 18;
-  const barY = rod.baseY - 125;
-  const barW = 148;
-  const barH = 14;
-  ctx.fillStyle = 'rgba(11, 17, 33, 0.86)';
-  roundRect(ctx, barX - 8, barY - 26, barW + 16, barH + 36, 10);
+  // Power bar positioned cleanly in the dusk sky above the boat (out of the water!)
+  const barX = rod.baseX - 38;
+  const barY = rod.baseY - 146;
+  const barW = 176;
+  const barH = 16;
+  ctx.fillStyle = 'rgba(11, 17, 33, 0.9)';
+  roundRect(ctx, barX - 12, barY - 30, barW + 24, barH + 42, 12);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(247, 197, 95, 0.48)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(247, 197, 95, 0.62)';
+  ctx.lineWidth = 1.8;
   ctx.stroke();
 
   ctx.fillStyle = '#ffe194';
-  ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
-  ctx.fillText(`CAST POWER  ${Math.round(power * 100)}%`, barX, barY - 9);
+  ctx.font = '800 13px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText(`CAST POWER  ${Math.round(power * 100)}%`, barX, barY - 10);
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-  roundRect(ctx, barX, barY, barW, barH, 7);
+  roundRect(ctx, barX, barY, barW, barH, 8);
   ctx.fill();
 
   const fillGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
@@ -87,7 +112,7 @@ function drawCastAimPreview(ctx, rod, spot, fishing, gear) {
   fillGrad.addColorStop(0.6, '#f7c55f');
   fillGrad.addColorStop(1, '#ff7b47');
   ctx.fillStyle = fillGrad;
-  roundRect(ctx, barX, barY, Math.max(8, barW * power), barH, 7);
+  roundRect(ctx, barX, barY, Math.max(10, barW * power), barH, 8);
   ctx.fill();
   ctx.restore();
 }

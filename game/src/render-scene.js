@@ -418,6 +418,15 @@ function drawLanternBoatAndFisherman(ctx, world, fishing, gear) {
 
   ctx.save();
   ctx.lineCap = 'round';
+  // Dark outer outline so the rod reads cleanly against the bright lantern glow
+  ctx.strokeStyle = '#14111a';
+  ctx.lineWidth = 7.4;
+  ctx.beginPath();
+  ctx.moveTo(rod.baseX, rod.baseY);
+  ctx.quadraticCurveTo(midX, midY, rod.tipX, rod.tipY);
+  ctx.stroke();
+
+  // Main rod shaft
   ctx.strokeStyle = gear.rod.rodColor;
   ctx.lineWidth = 4.6;
   ctx.beginPath();
@@ -425,13 +434,19 @@ function drawLanternBoatAndFisherman(ctx, world, fishing, gear) {
   ctx.quadraticCurveTo(midX, midY, rod.tipX, rod.tipY);
   ctx.stroke();
 
-  // Glowing / accented rod tip
+  // Distinct flexible tip section
   ctx.strokeStyle = gear.rod.tipColor;
   ctx.lineWidth = 2.6;
   ctx.beginPath();
-  ctx.moveTo(midX + (rod.tipX - midX) * 0.5, midY + (rod.tipY - midY) * 0.5);
+  ctx.moveTo(midX + (rod.tipX - midX) * 0.55, midY + (rod.tipY - midY) * 0.55);
   ctx.lineTo(rod.tipX, rod.tipY);
   ctx.stroke();
+
+  // Rod tip eyelet ring
+  ctx.fillStyle = '#ffe9a8';
+  ctx.beginPath();
+  ctx.arc(rod.tipX, rod.tipY, 3.2, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 
